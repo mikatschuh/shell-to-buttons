@@ -1,0 +1,18 @@
+[[tool]]
+name = "Voxeled Ausführen"
+script = """
+cd ~/Projekte/voxeled
+cargo run --release
+"""
+
+[[tool]]
+name = "Ausführen"
+script = "echo Ausführen"
+
+[[tool]]
+name = "Update"
+script = "echo Update"
+
+[[tool]]
+name = "Do Something"
+script = "echo \"Do Something\""
