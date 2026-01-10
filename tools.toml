@@ -6,6 +6,16 @@ cargo run --release
 """
 
 [[tool]]
+name = "Voxeled Updaten + Ausführen"
+script ="""
+cd ~/Projects
+rm -rf voxeled
+git clone "https://github.com/mikatschuh/voxeled"
+cd voxeled
+cargo run --release
+"""
+
+[[tool]]
 name = "Ausführen"
 script = "echo Ausführen"
 

@@ -40,9 +40,7 @@ struct State {
     ui_scale_initialized: bool,
 }
 
-const MIN_OUTPUT_HEIGHT: f32 = 220.0;
 const EDGE_PAD: f32 = 24.0;
-const FIXED_STACK_HEIGHT: f32 = 26.0 + 14.0 + 36.0 + 18.0 + 40.0 + 14.0 + 6.0;
 const TOOLS_CONFIG_PATH: &str = "tools.toml";
 const TOOLS_RELOAD_INTERVAL: Duration = Duration::from_secs(1);
 
@@ -193,16 +191,10 @@ impl State {
                 .show(ui, |ui| {
                     let content_width = ui.available_width();
                     let available_height = ui.available_height();
-                    let target_height = available_height - FIXED_STACK_HEIGHT - EDGE_PAD;
-                    let output_height = if target_height < MIN_OUTPUT_HEIGHT {
-                        target_height.max(0.0)
-                    } else {
-                        target_height
-                    };
 
                     ui.with_layout(egui::Layout::top_down(egui::Align::Center), |ui| {
                         ui.allocate_ui_with_layout(
-                            egui::vec2(content_width, 0.0),
+                            egui::vec2(content_width, available_height),
                             egui::Layout::top_down(egui::Align::Center),
                             |ui| {
                                 ui.label(
@@ -228,8 +220,9 @@ impl State {
 
                                 ui.add_space(6.0);
 
+                                let height_left = ui.available_height();
                                 let frame =
-                                    self.render_output_panel(ui, content_width, output_height);
+                                    self.render_output_panel(ui, content_width, height_left);
                                 self.update_output_autoscroll(ui, ctx, frame);
 
                                 ui.add_space(EDGE_PAD);
@@ -242,21 +235,18 @@ impl State {
 
     fn render_tool_buttons(&mut self, ui: &mut egui::Ui) {
         ui.add_enabled_ui(!self.output_running, |ui| {
-            ui.with_layout(
-                egui::Layout::left_to_right(egui::Align::Center).with_main_wrap(true),
-                |ui| {
-                    for tool in self.commands.iter() {
-                        if style::glow_button(ui, &tool.name).clicked() {
-                            let (tx, rx) = mpsc::channel();
-                            self.output.clear();
-                            self.output_running = true;
-                            self.output_autoscroll = true;
-                            self.output_rx = Some(rx);
-                            tool.execute(tx);
-                        }
+            ui.horizontal_wrapped(|ui| {
+                for tool in self.commands.iter() {
+                    if style::glow_button(ui, &tool.name).clicked() {
+                        let (tx, rx) = mpsc::channel();
+                        self.output.clear();
+                        self.output_running = true;
+                        self.output_autoscroll = true;
+                        self.output_rx = Some(rx);
+                        tool.execute(tx);
                     }
-                },
-            );
+                }
+            });
         });
     }
 
