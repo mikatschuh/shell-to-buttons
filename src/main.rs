@@ -124,22 +124,10 @@ impl State {
     }
 
     fn default_commands() -> Vec<Tool> {
-        vec![
-            Tool {
-                name: "Voxeled Ausführen".into(),
-                script: "cd ~/Projekte/voxeled\n\
-                cargo run --release"
-                    .into(),
-            },
-            Tool {
-                name: "Ausführen".into(),
-                script: "echo Ausführen".into(),
-            },
-            Tool {
-                name: "Update".into(),
-                script: "echo Update".into(),
-            },
-        ]
+        vec![Tool {
+            name: "tools.toml not found in \"~/Projects\"".into(),
+            script: "echo \"The tools.toml file wasnt found\"".into(),
+        }]
     }
 
     fn handle_ui_scale(&mut self, ctx: &egui::Context) {

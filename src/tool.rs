@@ -1,3 +1,4 @@
+use std::env;
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 use std::sync::mpsc::Sender;
@@ -16,12 +17,24 @@ impl Tool {
         thread::spawn(move || {
             _ = tx.send(format!("[script] \n{}\n\n", script));
 
+            let inherited_path = env::var("PATH").unwrap_or_default();
+            let mut path = inherited_path.clone();
+            if !path.contains("/opt/homebrew/bin") {
+                let prefix = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+                path = if inherited_path.is_empty() {
+                    prefix.to_string()
+                } else {
+                    format!("{prefix}:{inherited_path}")
+                };
+            }
+
             let mut child = match Command::new("bash")
-                .arg("-c")
+                .arg("-lc")
                 .arg(&script)
                 .env("TERM", "xterm-256color")
                 .env("CLICOLOR_FORCE", "1")
                 .env("FORCE_COLOR", "1")
+                .env("PATH", path)
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped())
                 .spawn()
