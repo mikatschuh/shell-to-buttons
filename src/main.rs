@@ -1,4 +1,4 @@
-use eframe::egui;
+use eframe::egui::{self};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::mpsc;
@@ -12,8 +12,13 @@ mod style;
 mod tool;
 
 fn main() -> eframe::Result<()> {
+    let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png"))
+        .expect("valid icon");
+
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_min_inner_size(egui::vec2(560.0, 520.0)),
+        viewport: egui::ViewportBuilder::default()
+            .with_icon(icon)
+            .with_min_inner_size(egui::vec2(560.0, 520.0)),
         ..Default::default()
     };
     eframe::run_native(
@@ -41,7 +46,7 @@ struct State {
 }
 
 const EDGE_PAD: f32 = 24.0;
-const TOOLS_CONFIG_PATH: &str = "tools.toml";
+const TOOLS_CONFIG_PATH: &str = "~/Projects/tools.toml";
 const TOOLS_RELOAD_INTERVAL: Duration = Duration::from_secs(1);
 
 impl Default for State {
