@@ -213,17 +213,6 @@ impl State {
                                 );
                                 ui.add_space(14.0);
 
-                                /*
-                                ui.add_sized(
-                                    [content_width.min(520.0), 36.0],
-                                    egui::TextEdit::singleline(&mut self.text)
-                                        .hint_text("Type a command...")
-                                        .font(egui::TextStyle::Monospace),
-                                );
-
-                                ui.add_space(18.0);
-                                */
-
                                 self.render_tool_buttons(ui);
 
                                 ui.label(
