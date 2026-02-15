@@ -1,4 +1,5 @@
 use eframe::egui::{self};
+use std::env;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::mpsc;
@@ -51,10 +52,11 @@ const TOOLS_RELOAD_INTERVAL: Duration = Duration::from_secs(1);
 
 impl Default for State {
     fn default() -> Self {
+        let tools_path = Self::resolve_path(TOOLS_CONFIG_PATH);
         Self {
-            commands: Self::initial_commands(),
-            tools_path: PathBuf::from(TOOLS_CONFIG_PATH),
-            tools_last_modified: Self::read_tools_modified(TOOLS_CONFIG_PATH),
+            commands: Self::initial_commands(&tools_path),
+            tools_path: tools_path.clone(),
+            tools_last_modified: Self::read_tools_modified(&tools_path),
             tools_last_check: Instant::now(),
             tools_error: None,
 
@@ -71,8 +73,22 @@ impl Default for State {
 }
 
 impl State {
-    fn initial_commands() -> Vec<Tool> {
-        load_tools(TOOLS_CONFIG_PATH).unwrap_or_else(|err| {
+    fn resolve_path(path: &str) -> PathBuf {
+        if path == "~" {
+            if let Some(home) = env::var_os("HOME") {
+                return PathBuf::from(home);
+            }
+        }
+        if let Some(rest) = path.strip_prefix("~/") {
+            if let Some(home) = env::var_os("HOME") {
+                return PathBuf::from(home).join(rest);
+            }
+        }
+        PathBuf::from(path)
+    }
+
+    fn initial_commands(tools_path: &std::path::Path) -> Vec<Tool> {
+        load_tools(tools_path).unwrap_or_else(|err| {
             eprintln!("{err}");
             Self::default_commands()
         })
