@@ -46,7 +46,7 @@ struct State {
 }
 
 const EDGE_PAD: f32 = 24.0;
-const TOOLS_CONFIG_PATH: &str = "~/Projects/tools.toml";
+const TOOLS_CONFIG_PATH: &str = "~/Projekte/tools.toml";
 const TOOLS_RELOAD_INTERVAL: Duration = Duration::from_secs(1);
 
 impl Default for State {
@@ -125,7 +125,7 @@ impl State {
 
     fn default_commands() -> Vec<Tool> {
         vec![Tool {
-            name: "tools.toml not found in \"~/Projects\"".into(),
+            name: "tools.toml not found in \"~/Projekte\"".into(),
             script: "echo \"The tools.toml file wasnt found\"".into(),
         }]
     }
